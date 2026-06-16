@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ApexPlanet — Access Your Account</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+  :root{
+    --ink:#0D1B1E;
+    --deep:#11302E;
+    --teal:#1F4A47;
+    --accent:#2D9C8F;
+    --amber:#F4A259;
+    --cream:#EFE9DF;
+    --mist:#A9C6C2;
+    --radius-lg:28px;
+    --radius-sm:14px;
+  }
+
+  *{box-sizing:border-box;}
+
+  body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    color:var(--cream);
+    background:var(--ink);
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  h1,h2,h3,.brand,.tab-btn,.btn-primary-glow{
+    font-family:'Sora',sans-serif;
+  }
+
+  /* ---------- Ambient background ---------- */
+  .bg-scene{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(45,156,143,0.35), transparent 45%),
+      radial-gradient(circle at 85% 75%, rgba(244,162,89,0.18), transparent 50%),
+      linear-gradient(160deg, #0D1B1E 0%, #11302E 55%, #173A37 100%);
+  }
+
+  .blob{
+    position:fixed;
+    border-radius:50%;
+    filter:blur(60px);
+    opacity:.35;
+    z-index:-1;
+    animation:float 18s ease-in-out infinite;
+  }
+  .blob-1{width:380px;height:380px;background:var(--accent);top:-120px;left:-120px;}
+  .blob-2{width:300px;height:300px;background:var(--amber);bottom:-100px;right:-80px;animation-delay:-6s;}
+  .blob-3{width:220px;height:220px;background:var(--mist);top:40%;right:15%;animation-delay:-12s;opacity:.18;}
+
+  @keyframes float{
+    0%,100%{transform:translate(0,0) scale(1);}
+    50%{transform:translate(30px,-40px) scale(1.08);}
+  }
+
+  /* ---------- Navbar ---------- */
+  .navbar-custom{
+    background:rgba(13,27,30,0.55);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  .navbar-custom .navbar-brand{
+    font-weight:800;
+    letter-spacing:.5px;
+    color:var(--cream)!important;
+    font-size:1.4rem;
+  }
+  .navbar-custom .navbar-brand span{color:var(--amber);}
+  .navbar-custom .nav-link{
+    color:var(--mist)!important;
+    font-weight:500;
+    transition:.25s;
+  }
+  .navbar-custom .nav-link:hover{color:var(--accent)!important;}
+
+  /* ---------- Hero / Layout ---------- */
+  .hero-wrap{
+    min-height:calc(100vh - 70px);
+    display:flex;
+    align-items:center;
+  }
+
+  .pitch h6{
+    color:var(--amber);
+    letter-spacing:3px;
+    text-transform:uppercase;
+    font-weight:600;
+    font-size:.78rem;
+  }
+  .pitch h1{
+    font-size:clamp(2.2rem,5vw,3.4rem);
+    font-weight:800;
+    line-height:1.15;
+    margin:.6rem 0 1rem;
+  }
+  .pitch h1 em{
+    font-style:normal;
+    color:var(--accent);
+  }
+  .pitch p{
+    color:var(--mist);
+    max-width:480px;
+    font-size:1.02rem;
+  }
+
+  .feature-row{
+    display:flex;
+    gap:1.2rem;
+    margin-top:2.2rem;
+    flex-wrap:wrap;
+  }
+  .feature-pill{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:var(--radius-sm);
+    padding:.9rem 1.1rem;
+    flex:1 1 140px;
+    transition:.3s;
+  }
+  .feature-pill:hover{
+    transform:translateY(-4px);
+    border-color:var(--accent);
+    background:rgba(45,156,143,0.1);
+  }
+  .feature-pill i{color:var(--accent);font-size:1.3rem;margin-bottom:.4rem;display:block;}
+  .feature-pill h6{color:var(--cream);margin:0;font-family:'Sora',sans-serif;font-size:.9rem;}
+  .feature-pill small{color:var(--mist);}
+
+  /* ---------- Auth Card ---------- */
+  .auth-card{
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:var(--radius-lg);
+    backdrop-filter:blur(18px);
+    box-shadow:0 25px 60px rgba(0,0,0,0.45);
+    padding:2.4rem;
+    position:relative;
+    overflow:hidden;
+    animation:rise .8s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes rise{
+    from{opacity:0;transform:translateY(30px) scale(.97);}
+    to{opacity:1;transform:translateY(0) scale(1);}
+  }
+
+  .auth-card::before{
+    content:'';
+    position:absolute;
+    width:160px;height:160px;
+    background:var(--accent);
+    opacity:.18;
+    border-radius:50%;
+    top:-60px;right:-60px;
+    filter:blur(30px);
+  }
+
+  /* Tabs */
+  .tab-switch{
+    display:flex;
+    background:rgba(0,0,0,0.25);
+    border-radius:999px;
+    padding:5px;
+    margin-bottom:1.8rem;
+    position:relative;
+  }
+  .tab-btn{
+    flex:1;
+    text-align:center;
+    padding:.65rem 0;
+    border:none;
+    background:transparent;
+    color:var(--mist);
+    font-weight:600;
+    font-size:.92rem;
+    border-radius:999px;
+    cursor:pointer;
+    position:relative;
+    z-index:2;
+    transition:color .3s;
+  }
+  .tab-btn.active{color:var(--ink);}
+  .tab-glider{
+    position:absolute;
+    top:5px;left:5px;
+    width:calc(50% - 5px);
+    height:calc(100% - 10px);
+    background:linear-gradient(135deg,var(--accent),#3fc9b9);
+    border-radius:999px;
+    transition:transform .35s cubic-bezier(.65,0,.35,1);
+    z-index:1;
+  }
+  .tab-switch.register .tab-glider{transform:translateX(100%);}
+
+  /* Form fields */
+  .form-floating > label{color:#9fb8b4;}
+  .form-control{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    color:var(--cream);
+    border-radius:var(--radius-sm);
+  }
+  .form-control:focus{
+    background:rgba(255,255,255,0.07);
+    border-color:var(--accent);
+    box-shadow:0 0 0 .2rem rgba(45,156,143,0.2);
+    color:var(--cream);
+  }
+  .form-control::placeholder{color:#7d9794;}
+  .form-floating>.form-control:focus~label,
+  .form-floating>.form-control:not(:placeholder-shown)~label{
+    color:var(--accent);
+  }
+
+  .input-group .btn-toggle-pass{
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.1);
+    border-left:none;
+    color:var(--mist);
+  }
+  .input-group .btn-toggle-pass:hover{color:var(--accent);}
+
+  .form-check-input{
+    background-color:rgba(255,255,255,0.06);
+    border-color:rgba(255,255,255,0.2);
+  }
+  .form-check-input:checked{
+    background-color:var(--accent);
+    border-color:var(--accent);
+  }
+  .form-check-label{color:var(--mist);font-size:.9rem;}
+
+  .link-accent{color:var(--accent);text-decoration:none;font-weight:600;}
+  .link-accent:hover{color:var(--amber);}
+
+  .btn-primary-glow{
+    background:linear-gradient(135deg,var(--accent),#3fc9b9);
+    border:none;
+    color:var(--ink);
+    font-weight:700;
+    border-radius:var(--radius-sm);
+    padding:.8rem;
+    transition:.3s;
+    letter-spacing:.4px;
+  }
+  .btn-primary-glow:hover{
+    box-shadow:0 8px 25px rgba(45,156,143,0.45);
+    transform:translateY(-2px);
+    color:var(--ink);
+  }
+  .btn-primary-glow:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none;}
+
+  .divider{
+    display:flex;
+    align-items:center;
+    gap:.8rem;
+    color:#7d9794;
+    font-size:.8rem;
+    margin:1.4rem 0;
+  }
+  .divider::before,.divider::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:rgba(255,255,255,0.1);
+  }
+
+  .social-row{display:flex;gap:.8rem;}
+  .btn-social{
+    flex:1;
+    background:rgba(255,255,255,0.04);
+    border:1px solid rgba(255,255,255,0.1);
+    color:var(--cream);
+    border-radius:var(--radius-sm);
+    padding:.6rem;
+    transition:.25s;
+  }
+  .btn-social:hover{
+    background:rgba(255,255,255,0.08);
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+
+  /* Validation feedback */
+  .invalid-feedback{font-size:.78rem;}
+  .form-control.is-invalid{border-color:#e0795a;}
+  .form-control.is-valid{border-color:var(--accent);}
+
+  /* Status check (AJAX demo) */
+  .check-status{
+    font-size:.78rem;
+    margin-top:.35rem;
+    min-height:1rem;
+    display:block;
+  }
+  .check-status.checking{color:var(--mist);}
+  .check-status.taken{color:#e0795a;}
+  .check-status.available{color:var(--accent);}
+
+  /* Password strength */
+  .strength-bar{
+    height:4px;
+    border-radius:2px;
+    background:rgba(255,255,255,0.08);
+    overflow:hidden;
+    margin-top:.4rem;
+  }
+  .strength-fill{
+    height:100%;
+    width:0%;
+    transition:width .3s, background .3s;
+  }
+
+  /* Footer */
+  footer{
+    border-top:1px solid rgba(255,255,255,0.06);
+    background:rgba(13,27,30,0.6);
+    padding:2.2rem 0;
+    color:var(--mist);
+    font-size:.9rem;
+  }
+  footer a{color:var(--mist);}
+  footer a:hover{color:var(--accent);}
+  .footer-brand{
+    font-family:'Sora',sans-serif;
+    font-weight:800;
+    color:var(--cream);
+  }
+  .footer-brand span{color:var(--amber);}
+
+  /* Demo modal small touch */
+  .modal-content{
+    background:var(--deep);
+    color:var(--cream);
+    border-radius:var(--radius-lg);
+    border:1px solid rgba(255,255,255,0.08);
+  }
+  .modal-header{border-bottom:1px solid rgba(255,255,255,0.08);}
+  .btn-close{filter:invert(1);}
+
+  @media (max-width:991px){
+    .pitch{text-align:center;margin-bottom:2.5rem;}
+    .pitch p{margin:0 auto;}
+    .feature-row{justify-content:center;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-scene"></div>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-custom sticky-top py-3">
+  <div class="container">
+    <a class="navbar-brand" href="#"><i class="fa-solid fa-bolt me-2" style="color:var(--accent)"></i>Apex<span>Planet</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" style="border-color:rgba(255,255,255,.2)">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+        <li class="nav-item"><a class="nav-link px-3" href="#">Home</a></li>
+        <li class="nav-item"><a class="nav-link px-3" href="#">Features</a></li>
+        <li class="nav-item d-none d-md-block"><a class="nav-link px-3" href="#">About</a></li>
+        <li class="nav-item d-md-none"><a class="nav-link px-3" href="#">About (mobile only)</a></li>
+        <li class="nav-item"><a class="nav-link px-3" href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<main class="hero-wrap">
+  <div class="container py-5">
+    <div class="row align-items-center g-5">
+
+      <!-- Left pitch -->
+      <div class="col-lg-6 pitch">
+        <h6>Welcome to ApexPlanet</h6>
+        <h1>One account, every <em>orbit</em> of your workflow.</h1>
+        <p>Sign in to pick up exactly where you left off, or create an account in under a minute. Your data stays yours — always encrypted, always in your control.</p>
+
+        <div class="feature-row">
+          <div class="feature-pill">
+            <i class="fa-solid fa-shield-halved"></i>
+            <h6>Secure by design</h6>
+            <small>End-to-end encrypted sessions</small>
+          </div>
+          <div class="feature-pill">
+            <i class="fa-solid fa-bolt"></i>
+            <h6>Instant sync</h6>
+            <small>Across every device</small>
+          </div>
+          <div class="feature-pill d-none d-md-block">
+            <i class="fa-solid fa-users"></i>
+            <h6>Built for teams</h6>
+            <small>Invite & collaborate freely</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right auth card -->
+      <div class="col-lg-6 col-xl-5 mx-auto">
+        <div class="auth-card">
+
+          <div class="tab-switch" id="tabSwitch">
+            <div class="tab-glider"></div>
+            <button class="tab-btn active" id="loginTabBtn" type="button">Sign In</button>
+            <button class="tab-btn" id="registerTabBtn" type="button">Create Account</button>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form id="loginForm" novalidate>
+            <h3 class="mb-1">Welcome back</h3>
+            <p class="text-secondary mb-4" style="color:var(--mist)!important">Enter your details to access your dashboard.</p>
+
+            <div class="form-floating mb-3">
+              <input type="email" class="form-control" id="loginEmail" placeholder="name@example.com" required>
+              <label for="loginEmail">Email address</label>
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+
+            <div class="mb-2">
+              <div class="input-group">
+                <div class="form-floating flex-grow-1">
+                  <input type="password" class="form-control" id="loginPassword" placeholder="Password" required minlength="6">
+                  <label for="loginPassword">Password</label>
+                  <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                </div>
+                <button class="btn btn-toggle-pass" type="button" data-toggle-target="loginPassword">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-3 mt-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="rememberMe">
+                <label class="form-check-label" for="rememberMe">Remember me</label>
+              </div>
+              <a href="#" class="link-accent" style="font-size:.88rem;">Forgot password?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary-glow w-100">Sign In <i class="fa-solid fa-arrow-right ms-1"></i></button>
+
+            <div class="divider">or continue with</div>
+            <div class="social-row">
+              <button type="button" class="btn btn-social"><i class="fa-brands fa-google me-2"></i>Google</button>
+              <button type="button" class="btn btn-social"><i class="fa-brands fa-github me-2"></i>GitHub</button>
+            </div>
+          </form>
+
+          <!-- REGISTER FORM -->
+          <form id="registerForm" class="d-none" novalidate>
+            <h3 class="mb-1">Create your account</h3>
+            <p class="mb-4" style="color:var(--mist)">Join ApexPlanet — it only takes a minute.</p>
+
+            <div class="form-floating mb-3">
+              <input type="text" class="form-control" id="regName" placeholder="Full Name" required minlength="3">
+              <label for="regName">Full name</label>
+              <div class="invalid-feedback">Please enter your name (min 3 characters).</div>
+            </div>
+
+            <div class="form-floating mb-1">
+              <input type="text" class="form-control" id="regUsername" placeholder="Username" required minlength="4">
+              <label for="regUsername">Username</label>
+              <div class="invalid-feedback">Username must be at least 4 characters.</div>
+            </div>
+            <span class="check-status" id="usernameStatus"></span>
+
+            <div class="form-floating mb-1 mt-2">
+              <input type="email" class="form-control" id="regEmail" placeholder="name@example.com" required>
+              <label for="regEmail">Email address</label>
+              <div class="invalid-feedback">Please enter a valid email address.</div>
+            </div>
+            <span class="check-status" id="emailStatus"></span>
+
+            <div class="mt-3">
+              <div class="input-group">
+                <div class="form-floating flex-grow-1">
+                  <input type="password" class="form-control" id="regPassword" placeholder="Password" required minlength="6">
+                  <label for="regPassword">Password</label>
+                  <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                </div>
+                <button class="btn btn-toggle-pass" type="button" data-toggle-target="regPassword">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+              <div class="strength-bar"><div class="strength-fill" id="strengthFill"></div></div>
+              <small class="d-block mt-1" id="strengthLabel" style="color:var(--mist)">Password strength</small>
+            </div>
+
+            <div class="mt-3">
+              <div class="input-group">
+                <div class="form-floating flex-grow-1">
+                  <input type="password" class="form-control" id="regConfirm" placeholder="Confirm Password" required>
+                  <label for="regConfirm">Confirm password</label>
+                  <div class="invalid-feedback">Passwords do not match.</div>
+                </div>
+                <button class="btn btn-toggle-pass" type="button" data-toggle-target="regConfirm">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-check mt-3 mb-3">
+              <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+              <label class="form-check-label" for="agreeTerms">
+                I agree to the <a href="#" class="link-accent">Terms</a> & <a href="#" class="link-accent">Privacy Policy</a>
+              </label>
+              <div class="invalid-feedback">You must agree before continuing.</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary-glow w-100" id="registerSubmitBtn">Create Account <i class="fa-solid fa-user-plus ms-1"></i></button>
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+<!-- Success Modal -->
+<div class="modal fade" id="successModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="fa-solid fa-circle-check me-2" style="color:var(--accent)"></i>Success</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalBody">
+        Your action completed successfully.
+      </div>
+      <div class="modal-footer" style="border-top:1px solid rgba(255,255,255,0.08)">
+        <button type="button" class="btn btn-primary-glow" data-bs-dismiss="modal">Got it</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <div class="row gy-4 align-items-center">
+      <div class="col-md-4">
+        <div class="footer-brand"><i class="fa-solid fa-bolt me-2" style="color:var(--accent)"></i>Apex<span>Planet</span></div>
+        <p class="mt-2 mb-0" style="font-size:.85rem;">Software Pvt. Ltd. — building interfaces people enjoy using.</p>
+      </div>
+      <div class="col-md-4 text-md-center">
+        <a href="#" class="me-3">Privacy</a>
+        <a href="#" class="me-3">Terms</a>
+        <a href="#">Support</a>
+      </div>
+      <div class="col-md-4 text-md-end">
+        <a href="#" class="me-3"><i class="fa-brands fa-twitter"></i></a>
+        <a href="#" class="me-3"><i class="fa-brands fa-linkedin"></i></a>
+        <a href="#"><i class="fa-brands fa-github"></i></a>
+      </div>
+    </div>
+    <hr style="border-color:rgba(255,255,255,0.08)" class="my-3">
+    <p class="text-center mb-0" style="font-size:.8rem;">© 2026 ApexPlanet Software Pvt. Ltd. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // ===== Tab switching =====
+  const tabSwitch = document.getElementById('tabSwitch');
+  const loginTabBtn = document.getElementById('loginTabBtn');
+  const registerTabBtn = document.getElementById('registerTabBtn');
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+
+  loginTabBtn.addEventListener('click', () => {
+    tabSwitch.classList.remove('register');
+    loginTabBtn.classList.add('active');
+    registerTabBtn.classList.remove('active');
+    registerForm.classList.add('d-none');
+    loginForm.classList.remove('d-none');
+  });
+
+  registerTabBtn.addEventListener('click', () => {
+    tabSwitch.classList.add('register');
+    registerTabBtn.classList.add('active');
+    loginTabBtn.classList.remove('active');
+    loginForm.classList.add('d-none');
+    registerForm.classList.remove('d-none');
+  });
+
+  // ===== Show / hide password toggle =====
+  document.querySelectorAll('.btn-toggle-pass').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.getAttribute('data-toggle-target');
+      const input = document.getElementById(targetId);
+      const icon = btn.querySelector('i');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('fa-eye', 'fa-eye-slash');
+      } else {
+        input.type = 'password';
+        icon.classList.replace('fa-eye-slash', 'fa-eye');
+      }
+    });
+  });
+
+  // ===== Bootstrap modal helper =====
+  const successModal = new bootstrap.Modal(document.getElementById('successModal'));
+  function showModal(message) {
+    document.getElementById('modalBody').textContent = message;
+    successModal.show();
+  }
+
+  // ===== Login form validation =====
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!loginForm.checkValidity()) {
+      loginForm.classList.add('was-validated');
+      return;
+    }
+    loginForm.classList.add('was-validated');
+    showModal('You have signed in successfully! (Frontend demo only)');
+    loginForm.reset();
+    loginForm.classList.remove('was-validated');
+  });
+
+  // ===== Password strength meter =====
+  const regPassword = document.getElementById('regPassword');
+  const strengthFill = document.getElementById('strengthFill');
+  const strengthLabel = document.getElementById('strengthLabel');
+
+  regPassword.addEventListener('input', () => {
+    const val = regPassword.value;
+    let score = 0;
+    if (val.length >= 6) score++;
+    if (val.length >= 10) score++;
+    if (/[A-Z]/.test(val) && /[a-z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+
+    const levels = [
+      { width: '0%',   color: 'transparent', label: 'Password strength' },
+      { width: '20%',  color: '#e0795a',     label: 'Very weak' },
+      { width: '40%',  color: '#e0795a',     label: 'Weak' },
+      { width: '60%',  color: '#F4A259',     label: 'Fair' },
+      { width: '80%',  color: '#2D9C8F',     label: 'Good' },
+      { width: '100%', color: '#3fc9b9',     label: 'Strong' }
+    ];
+
+    const lvl = levels[Math.min(score, 5)];
+    strengthFill.style.width = lvl.width;
+    strengthFill.style.background = lvl.color;
+    strengthLabel.textContent = val.length === 0 ? 'Password strength' : lvl.label;
+  });
+
+  // ===== AJAX-style dummy username/email availability check =====
+  const takenUsernames = ['admin', 'apexplanet', 'testuser', 'john', 'pawan'];
+  const takenEmails = ['admin@apexplanet.com', 'test@example.com', 'pawan@example.com'];
+
+  function fakeAjaxCheck(value, takenList) {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        resolve(takenList.includes(value.trim().toLowerCase()));
+      }, 600); // simulate network latency
+    });
+  }
+
+  function setupAvailabilityCheck(inputId, statusId, takenList, minLen) {
+    const input = document.getElementById(inputId);
+    const status = document.getElementById(statusId);
+    let debounceTimer;
+
+    input.addEventListener('input', () => {
+      clearTimeout(debounceTimer);
+      const value = input.value.trim();
+
+      if (value.length < minLen) {
+        status.textContent = '';
+        status.className = 'check-status';
+        return;
+      }
+
+      status.textContent = 'Checking availability...';
+      status.className = 'check-status checking';
+
+      debounceTimer = setTimeout(async () => {
+        const isTaken = await fakeAjaxCheck(value, takenList);
+        if (isTaken) {
+          status.textContent = '✗ Already taken, try another.';
+          status.className = 'check-status taken';
+          input.classList.add('is-invalid');
+          input.classList.remove('is-valid');
+        } else {
+          status.textContent = '✓ Available!';
+          status.className = 'check-status available';
+          input.classList.remove('is-invalid');
+          input.classList.add('is-valid');
+        }
+      }, 500);
+    });
+  }
+
+  setupAvailabilityCheck('regUsername', 'usernameStatus', takenUsernames, 4);
+  setupAvailabilityCheck('regEmail', 'emailStatus', takenEmails, 5);
+
+  // ===== Register form validation =====
+  const regConfirm = document.getElementById('regConfirm');
+
+  registerForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Password match check
+    if (regPassword.value !== regConfirm.value) {
+      regConfirm.setCustomValidity('mismatch');
+    } else {
+      regConfirm.setCustomValidity('');
+    }
+
+    if (!registerForm.checkValidity()) {
+      registerForm.classList.add('was-validated');
+      return;
+    }
+
+    registerForm.classList.add('was-validated');
+    showModal('Account created successfully! (Frontend demo only)');
+    registerForm.reset();
+    registerForm.classList.remove('was-validated');
+    strengthFill.style.width = '0%';
+    strengthLabel.textContent = 'Password strength';
+    document.getElementById('usernameStatus').textContent = '';
+    document.getElementById('emailStatus').textContent = '';
+    regPassword.classList.remove('is-valid', 'is-invalid');
+    document.getElementById('regUsername').classList.remove('is-valid','is-invalid');
+    document.getElementById('regEmail').classList.remove('is-valid','is-invalid');
+  });
+
+  // Live re-check confirm password match
+  regConfirm.addEventListener('input', () => {
+    if (regConfirm.value !== regPassword.value) {
+      regConfirm.setCustomValidity('mismatch');
+    } else {
+      regConfirm.setCustomValidity('');
+    }
+  });
+</script>
+</body>
+</html>
